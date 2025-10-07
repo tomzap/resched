@@ -11,6 +11,7 @@ import {
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Database, ItemEntity } from '@/lib/database';
+import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { SQLiteProvider } from 'expo-sqlite';
 
 //#region handlers
@@ -21,7 +22,7 @@ import { SQLiteProvider } from 'expo-sqlite';
 
 export default function ListScreen() {
   const [items, setItems] = useState<ItemEntity[]>([]);
-  var db : Database;
+  var db: Database;
 
   const refetchItems = async () => {
     const allItems = await db.getItemsAsync();
@@ -36,7 +37,7 @@ export default function ListScreen() {
   }
 
 
-  const listHeader = () => (
+  const ListHeader = () => (
     <View>
       <Image
         source={require('@/assets/images/partial-react-logo.png')}
@@ -54,6 +55,35 @@ export default function ListScreen() {
     </TouchableOpacity>
   );
 
+  const ListItem = ({ item }: { item: ItemEntity }) => {
+    function handleSchedule(id: number): void {
+      throw new Error('Function not implemented.');
+    }
+
+    function handleDelete(id: number): void {
+      db.deleteItemAsync(id);
+      refetchItems();
+    }
+
+    return (
+      <View style={styles.itemRow}>
+        <Text>{item.name}</Text>
+        <TouchableOpacity
+          style={styles.deleteButton}
+          onPress={() => handleSchedule(item.id)}
+        >
+          <MaterialIcons name="schedule" size={32} color="black"/>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.deleteButton}
+          onPress={() => handleDelete(item.id)}
+        >
+          <MaterialIcons name="highlight-remove" size={32} color="red"/>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
   return (
     <SQLiteProvider
       databaseName="resched.db"
@@ -63,13 +93,13 @@ export default function ListScreen() {
     >
       <SectionList
         sections={[{ title: "Songs", data: items }]}
-        ListHeaderComponent={listHeader}
+        ListHeaderComponent={ListHeader}
         ListFooterComponent={ListFooter}
         keyExtractor={(item, index) => item.id.toString()}
         renderSectionHeader={({ section: { title } }) => (
           <Text style={styles.header}>{title}</Text>
         )}
-        renderItem={({ item }) => <Text style={styles.item}>{item.name}</Text>}
+        renderItem={({ item }) => <ListItem item={item} />}
       />
     </SQLiteProvider>
   );
@@ -121,5 +151,17 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+  },
+  deleteButton: {
+    paddingVertical: 4,
+    borderRadius: 4,
+    alignItems: 'center',
+    marginTop: 8,
+    width: 60,
+  },
+  itemRow: {
+    flexDirection: 'row',          // horizontal layout
+    justifyContent: 'space-between', // pushes text left, button right
+    alignItems: 'center',          // aligns vertically
   },
 });
