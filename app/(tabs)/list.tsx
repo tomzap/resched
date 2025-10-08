@@ -67,7 +67,8 @@ export default function ListScreen() {
 
     return (
       <View style={styles.itemRow}>
-        <Text>{item.name}</Text>
+        <Text style={styles.item}>{item.name}</Text>
+        <View style={{ flex: 1 }}/> 
         <TouchableOpacity
           style={styles.deleteButton}
           onPress={() => handleSchedule(item.id)}
@@ -131,6 +132,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   item: {
+    textAlign: 'left',
     padding: 10,
     fontSize: 18,
     height: 40,
@@ -160,8 +162,15 @@ const styles = StyleSheet.create({
     width: 60,
   },
   itemRow: {
+    borderColor: 'lightgray',
+    borderWidth: 1,
+    borderTopWidth: 0,
+    borderLeftWidth: 0,
     flexDirection: 'row',          // horizontal layout
-    justifyContent: 'space-between', // pushes text left, button right
+    justifyContent: 'flex-end', // pushes text left, button right
     alignItems: 'center',          // aligns vertically
+  },
+  flex: { 
+    flex: 1 // takes up remaining space, spacer to push buttons right
   },
 });

@@ -17,10 +17,10 @@ export class Database {
     }
 
     async addItemAsync(item: ItemEntity): Promise<void> {
-        const query = 'INSERT INTO items (id, name) VALUES (?, ?);';
+        const query = 'INSERT INTO items (name) VALUES (?);';
         await this.db.runAsync(
             query,
-            item.id, item.name,
+            item.name,
         );
     }
 
