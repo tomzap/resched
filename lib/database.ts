@@ -16,11 +16,11 @@ export class Database {
         this.migrateDbIfNeeded();
     }
 
-    async addItemAsync(item: ItemEntity): Promise<void> {
+    async addItemAsync(name : string): Promise<void> {
         const query = 'INSERT INTO items (name) VALUES (?);';
         await this.db.runAsync(
             query,
-            item.name,
+            name,
         );
     }
 

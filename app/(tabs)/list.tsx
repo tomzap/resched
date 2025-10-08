@@ -31,8 +31,8 @@ export default function ListScreen() {
 
   const addItemToSection = (sectionIndex = 0) => {
     console.log(`Adding item to section ${sectionIndex}`);
-    const newItem = { id: items.length + 1, name: `New Item ${items.length + 1}` };
-    db.addItemAsync(newItem)
+    const newItem = { name: `New Item ${items.length + 1}` };
+    db.addItemAsync(newItem.name)
     refetchItems();
   }
 
