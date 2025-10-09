@@ -1,13 +1,15 @@
 import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   SectionList,
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
+  View
 } from 'react-native';
 
+import ModalNewItemScreen from '@/components/modal-new-item';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Database, ItemEntity } from '@/lib/database';
@@ -18,6 +20,7 @@ export default function ListScreen() {
   const sqlite = useSQLiteContext();
   const db = useMemo(() => new Database(sqlite), [sqlite]);   // stable DB instance
   const [items, setItems] = useState<ItemEntity[]>([]);
+  const [modalVisible, setModalVisible] = useState(false);
 
   // Load data when screen is mounted
   useEffect(() => {
@@ -29,14 +32,16 @@ export default function ListScreen() {
   }, [db]);   // runs once after mount
 
   const refetchItems = async () => {
+    console.log("Refreshing items started");
     const allItems = await db.getItemsAsync();
     setItems(allItems);
+    console.log("Items refreshed");
   }
 
-  const addItemToSection = (sectionIndex = 0) => {
+  const addItemToSection = async (name: string, sectionIndex = 0) => {
     console.log(`Adding item to section ${sectionIndex}`);
-    const newItem = { name: `New Item ${items.length + 1}` };
-    db.addItemAsync(newItem.name)
+    await db.addItemAsync(name)
+    console.log("Item saved");
     refetchItems();
   }
 
@@ -48,13 +53,19 @@ export default function ListScreen() {
         style={styles.headerImage}
       />
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">List of Things</ThemedText>
+        <ThemedText type="title">Items</ThemedText>
       </ThemedView>
     </View>
   );
 
+   const router = useRouter();
+
+  const addNewItem = () => {
+    setModalVisible(true);
+  }
+
   const ListFooter = () => (
-    <TouchableOpacity style={styles.button} onPress={() => addItemToSection(0)}>
+    <TouchableOpacity style={styles.button} onPress={addNewItem}>
       <Text style={styles.buttonText}>Add new</Text>
     </TouchableOpacity>
   );
@@ -64,33 +75,34 @@ export default function ListScreen() {
       throw new Error('Function not implemented.');
     }
 
-    function handleDelete(id: number): void {
-      db.deleteItemAsync(id);
+    async function handleDelete(id: number): Promise<void> {
+      await db.deleteItemAsync(id);
       refetchItems();
     }
 
     return (
       <View style={styles.itemRow}>
         <Text style={styles.item}>{item.name}</Text>
-        <View style={{ flex: 1 }}/> 
+        <View style={{ flex: 1 }} />
         <TouchableOpacity
           style={styles.deleteButton}
           onPress={() => handleSchedule(item.id)}
         >
-          <MaterialIcons name="schedule" size={32} color="black"/>
+          <MaterialIcons name="schedule" size={32} color="black" />
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.deleteButton}
           onPress={() => handleDelete(item.id)}
         >
-          <MaterialIcons name="highlight-remove" size={32} color="red"/>
+          <MaterialIcons name="highlight-remove" size={32} color="red" />
         </TouchableOpacity>
       </View>
     );
   }
 
+
   return (
-    
+    <View style={styles.stepContainer}>
       <SectionList
         sections={[{ title: "Songs", data: items }]}
         ListHeaderComponent={ListHeader}
@@ -101,7 +113,13 @@ export default function ListScreen() {
         )}
         renderItem={({ item }) => <ListItem item={item} />}
       />
-    
+      {/* New Item modal box appears when new item is added*/}
+      <ModalNewItemScreen
+        visible={modalVisible}
+        onClose={() => setModalVisible(false)}
+        onSubmit={(name) => addItemToSection(name)}
+        />
+    </View>
   );
 }
 
@@ -169,7 +187,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end', // pushes text left, button right
     alignItems: 'center',          // aligns vertically
   },
-  flex: { 
+  flex: {
     flex: 1 // takes up remaining space, spacer to push buttons right
   },
 });

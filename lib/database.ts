@@ -18,7 +18,7 @@ export class Database {
 
     async addItemAsync(name : string): Promise<void> {
         const query = 'INSERT INTO items (name) VALUES (?);';
-        await this.db.runAsync(
+        this.db.runAsync(
             query,
             name,
         );
@@ -35,12 +35,12 @@ export class Database {
 
     async updateItemAsync(item: ItemEntity): Promise<void> {
         const query = 'UPDATE items SET name = ? WHERE id = ?;';
-        await this.db.runAsync(query, item.name, item.id);
+        this.db.runAsync(query, item.name, item.id);
     }
 
     async deleteItemAsync(id: number): Promise<void> {
         const query = 'DELETE FROM items WHERE id = ?;';
-        await this.db.runAsync(
+        this.db.runAsync(
             query,
             id
         );
