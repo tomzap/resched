@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -11,16 +10,17 @@ import {
 
 import ModalNewItemScreen from '@/components/modal-new-item';
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { Database, ItemEntity } from '@/lib/database';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useSQLiteContext } from 'expo-sqlite';
+
+const mainBlue = "#1656a8ff";
 
 export default function ListScreen() {
   const sqlite = useSQLiteContext();
   const db = useMemo(() => new Database(sqlite), [sqlite]);   // stable DB instance
   const [items, setItems] = useState<ItemEntity[]>([]);
-  const [modalVisible, setModalVisible] = useState(false);
+  const [modalNewItemVisible, setModalNewItemVisible] = useState(false);
 
   // Load data when screen is mounted
   useEffect(() => {
@@ -48,20 +48,21 @@ export default function ListScreen() {
 
   const ListHeader = () => (
     <View>
-      <Image
-        source={require('@/assets/images/partial-react-logo.png')}
-        style={styles.headerImage}
-      />
-      <ThemedView style={styles.titleContainer}>
+      <MaterialIcons 
+      name='list-alt' 
+      size={250}
+      color={mainBlue}
+      style={styles.headerImage}/>
+      <View style={styles.titleContainer}>
         <ThemedText type="title">Items</ThemedText>
-      </ThemedView>
+      </View>
     </View>
   );
 
    const router = useRouter();
 
   const addNewItem = () => {
-    setModalVisible(true);
+    setModalNewItemVisible(true);
   }
 
   const ListFooter = () => (
@@ -88,7 +89,7 @@ export default function ListScreen() {
           style={styles.deleteButton}
           onPress={() => handleSchedule(item.id)}
         >
-          <MaterialIcons name="schedule" size={32} color="black" />
+          <MaterialIcons name="schedule" size={32} color={mainBlue} />
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.deleteButton}
@@ -115,8 +116,8 @@ export default function ListScreen() {
       />
       {/* New Item modal box appears when new item is added*/}
       <ModalNewItemScreen
-        visible={modalVisible}
-        onClose={() => setModalVisible(false)}
+        visible={modalNewItemVisible}
+        onClose={() => setModalNewItemVisible(false)}
         onSubmit={(name) => addItemToSection(name)}
         />
     </View>
@@ -125,20 +126,15 @@ export default function ListScreen() {
 
 const styles = StyleSheet.create({
   titleContainer: {
+    color: mainBlue,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    paddingLeft : 4
   },
   stepContainer: {
     gap: 4,
     marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
   },
   headerImage: {
     height: 178,
@@ -160,7 +156,7 @@ const styles = StyleSheet.create({
     height: 50,
   },
   button: {
-    backgroundColor: '#007bff',
+    backgroundColor: mainBlue,
     paddingVertical: 14,
     borderRadius: 8,
     alignItems: 'center',
