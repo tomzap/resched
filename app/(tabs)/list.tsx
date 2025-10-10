@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   SectionList,
   StyleSheet,
@@ -12,17 +12,21 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Database, ItemEntity } from '@/lib/database';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { SQLiteProvider } from 'expo-sqlite';
-
-//#region handlers
-
-//#endregion handlers
-
-//@region components
+import { useSQLiteContext } from 'expo-sqlite';
 
 export default function ListScreen() {
+  const sqlite = useSQLiteContext();
+  const db = useMemo(() => new Database(sqlite), [sqlite]);   // stable DB instance
   const [items, setItems] = useState<ItemEntity[]>([]);
-  var db: Database;
+
+  // Load data when screen is mounted
+  useEffect(() => {
+      try {
+        refetchItems();
+      } catch (error) {
+        console.error('Failed to load items:', error);
+      }    
+  }, [db]);   // runs once after mount
 
   const refetchItems = async () => {
     const allItems = await db.getItemsAsync();
@@ -86,12 +90,7 @@ export default function ListScreen() {
   }
 
   return (
-    <SQLiteProvider
-      databaseName="resched.db"
-      onInit={async (dbs) => {
-        db = new Database(dbs);
-      }}
-    >
+    
       <SectionList
         sections={[{ title: "Songs", data: items }]}
         ListHeaderComponent={ListHeader}
@@ -102,7 +101,7 @@ export default function ListScreen() {
         )}
         renderItem={({ item }) => <ListItem item={item} />}
       />
-    </SQLiteProvider>
+    
   );
 }
 
