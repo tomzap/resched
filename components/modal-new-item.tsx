@@ -29,10 +29,12 @@ export default function ModalNewItemScreen({visible, onClose, onSubmit} : ModalN
           <View style={styles.modalBox}>
             <Text style={styles.modalTitle}>Enter name</Text>
             <TextInput
+            inputMode='text'
               style={styles.input}
               placeholder="Type a name"
               value={name}
               onChangeText={setName}
+              onSubmitEditing={handleSave}
             />
 
             <View style={styles.buttonRow}>

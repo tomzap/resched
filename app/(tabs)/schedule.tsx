@@ -2,7 +2,6 @@ import { SectionList, StyleSheet, Text, TouchableOpacity, View } from 'react-nat
 
 import { ThemedText } from '@/components/themed-text';
 import { Database, ScheduleEntity } from '@/lib/database';
-import AntDesign from '@expo/vector-icons/AntDesign';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -25,7 +24,7 @@ export default function ScheduleScreen() {
     }
   }, [db]);   // runs once after mount
 
-   useFocusEffect(
+  useFocusEffect(
     useCallback(() => {
       refetchItems();
     }, [])
@@ -40,8 +39,8 @@ export default function ScheduleScreen() {
 
   const ScheduleHeader = () => (
     <View>
-      <AntDesign
-        name='clock-circle'
+      <MaterialIcons
+        name='schedule'
         size={250}
         color={mainColor}
         style={styles.headerImage} />

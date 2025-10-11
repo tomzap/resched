@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import React, { useEffect, useMemo, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   SectionList,
   StyleSheet,
@@ -30,6 +30,12 @@ export default function ListScreen() {
       console.error('Failed to load items:', error);
     }
   }, [db]);   // runs once after mount
+
+  useFocusEffect(
+    useCallback(() => {
+      refetchItems();
+    }, [])
+  );
 
   const refetchItems = async () => {
     console.log("Refreshing items started");
