@@ -50,13 +50,17 @@ export class Database {
     }
 
     async getScheduleAsync(): Promise<ScheduleEntity[]> {
+        const convert = (entity : ScheduleEntity) => {
+            entity.date = new Date(entity.date);
+            return entity;
+        }
         const query = "SELECT i.id, i.name, i.done, " +
             "s.date, s.interval " + 
             "FROM items i INNER JOIN schedule s USING (id);";
-        const result = this.db.getAllAsync<ScheduleEntity>(
+        const result = await this.db.getAllAsync<ScheduleEntity>(
             query
         );
-        return result;
+        return result.map(convert);
     }
 
     async updateItemAsync(item: ItemEntity): Promise<void> {

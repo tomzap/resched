@@ -50,7 +50,8 @@ export default function ScheduleScreen() {
     </View>
   );
 
-  const ScheduleItem = ({ schedule }: { schedule: ScheduleEntity }) => (
+  const ScheduleItem = ({ schedule }: { schedule: ScheduleEntity }) => {
+    return (
     <View style={styles.itemRow}>
       <Text style={styles.item}>{schedule.name}</Text>
       <View style={{ flex: 1 }} />
@@ -62,17 +63,43 @@ export default function ScheduleScreen() {
       </TouchableOpacity>
       <TouchableOpacity
         style={styles.button}
-        onPress={() => { }}
       >
         <MaterialIcons name="done" size={32} color="green" />
       </TouchableOpacity>
     </View>
-  );
+    );
+  };
+
+  const isToday = (date: Date): boolean => {
+    const today = new Date();
+    return (
+      date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear()
+    );
+  }
+
+  const createSections = () => {
+    let sections: Array<{ title: string, data: ScheduleEntity[] }> = [];
+    for (var item of items) {
+      if (item.done !== 0) {
+        continue; // do not display done items
+      }
+      const sectionTitle = isToday(item.date) ? "Today" : item.date.toDateString();
+      const section = sections.find(e => { return e.title === sectionTitle });
+      if (section === undefined) {
+        sections.push({ title: sectionTitle, data: [item] });
+      } else {
+        section.data.push(item);
+      }
+    }
+    return sections;
+  }
 
   return (
     <View style={styles.stepContainer}>
       <SectionList
-        sections={[{ title: "Today", data: items }]}
+        sections={createSections()}
         ListHeaderComponent={ScheduleHeader}
         keyExtractor={(item, index) => item.id.toString()}
         renderSectionHeader={({ section: { title } }) => (
