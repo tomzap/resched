@@ -24,11 +24,11 @@ export default function ListScreen() {
 
   // Load data when screen is mounted
   useEffect(() => {
-      try {
-        refetchItems();
-      } catch (error) {
-        console.error('Failed to load items:', error);
-      }    
+    try {
+      refetchItems();
+    } catch (error) {
+      console.error('Failed to load items:', error);
+    }
   }, [db]);   // runs once after mount
 
   const refetchItems = async () => {
@@ -48,18 +48,18 @@ export default function ListScreen() {
 
   const ListHeader = () => (
     <View>
-      <MaterialIcons 
-      name='list-alt' 
-      size={250}
-      color={mainBlue}
-      style={styles.headerImage}/>
+      <MaterialIcons
+        name='list-alt'
+        size={250}
+        color={mainBlue}
+        style={styles.headerImage} />
       <View style={styles.titleContainer}>
         <ThemedText type="title">Items</ThemedText>
       </View>
     </View>
   );
 
-   const router = useRouter();
+  const router = useRouter();
 
   const addNewItem = () => {
     setModalNewItemVisible(true);
@@ -72,8 +72,14 @@ export default function ListScreen() {
   );
 
   const ListItem = ({ item }: { item: ItemEntity }) => {
-    function handleSchedule(id: number): void {
-      throw new Error('Function not implemented.');
+    async function handleSchedule(id: number): Promise<void> {
+      const schedule = {
+        id: id,
+        date: new Date(),
+        interval: 1
+      }
+      console.log(`Adding schedule`)
+      await db.addScheduleAsync(schedule);
     }
 
     async function handleDelete(id: number): Promise<void> {
@@ -105,7 +111,7 @@ export default function ListScreen() {
   return (
     <View style={styles.stepContainer}>
       <SectionList
-        sections={[{ title: "Songs", data: items }]}
+        sections={[{ title: "To Do", data: items }]}
         ListHeaderComponent={ListHeader}
         ListFooterComponent={ListFooter}
         keyExtractor={(item, index) => item.id.toString()}
@@ -119,7 +125,7 @@ export default function ListScreen() {
         visible={modalNewItemVisible}
         onClose={() => setModalNewItemVisible(false)}
         onSubmit={(name) => addItemToSection(name)}
-        />
+      />
     </View>
   );
 }
@@ -130,7 +136,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingLeft : 4
+    paddingLeft: 4
   },
   stepContainer: {
     gap: 4,
