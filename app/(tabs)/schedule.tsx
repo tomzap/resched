@@ -37,6 +37,25 @@ export default function ScheduleScreen() {
     console.log("Schedule refreshed");
   }
 
+  const handleDone = async (schedule: ScheduleEntity) => {
+    const scheduleDate = schedule.date;
+    let currentDate = new Date();
+    if (scheduleDate.getDate() < currentDate.getDate()) {
+      // before today - reschedule from today
+      currentDate.setDate(currentDate.getDate() + schedule.interval);
+    } else {
+      // today and after - reschedule from schedule date
+      currentDate.setDate(scheduleDate.getDate() + schedule.interval);
+    }    
+    schedule.date = currentDate;
+
+    await db.updateScheduleAsync(schedule);
+    refetchItems();
+  }
+
+  const handleChangeInterval = async (schedule: ScheduleEntity) => {
+  }
+
   const ScheduleHeader = () => (
     <View>
       <MaterialIcons
@@ -52,21 +71,17 @@ export default function ScheduleScreen() {
 
   const ScheduleItem = ({ schedule }: { schedule: ScheduleEntity }) => {
     return (
-    <View style={styles.itemRow}>
-      <Text style={styles.item}>{schedule.name}</Text>
-      <View style={{ flex: 1 }} />
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => { }}
-      >
-        <MaterialIcons name="schedule" size={32} color={mainColor} />
-      </TouchableOpacity>
-      <TouchableOpacity
-        style={styles.button}
-      >
-        <MaterialIcons name="done" size={32} color="green" />
-      </TouchableOpacity>
-    </View>
+      <View style={styles.itemRow}>
+        <Text style={styles.item}>{schedule.name} (+{schedule.interval})</Text>
+        <View style={{ flex: 1 }} />
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() => handleDone(schedule)}
+          onLongPress={() => handleChangeInterval(schedule)}
+        >
+          <MaterialIcons name="schedule" size={32} color={mainColor} />
+        </TouchableOpacity>
+      </View>
     );
   };
 
@@ -82,16 +97,21 @@ export default function ScheduleScreen() {
   const createSections = () => {
     let sections: Array<{ title: string, data: ScheduleEntity[] }> = [];
     for (var item of items) {
-      if (item.done !== 0) {
-        continue; // do not display done items
+      if (item.done === 0) {
+        const sectionTitle = isToday(item.date) ? "Today" : item.date.toDateString();
+        const section = sections.find(e => { return e.title === sectionTitle });
+        if (section === undefined) {
+          sections.push({ title: sectionTitle, data: [item] });
+        } else {
+          section.data.push(item);
+        }
       }
-      const sectionTitle = isToday(item.date) ? "Today" : item.date.toDateString();
-      const section = sections.find(e => { return e.title === sectionTitle });
-      if (section === undefined) {
-        sections.push({ title: sectionTitle, data: [item] });
-      } else {
-        section.data.push(item);
-      }
+      // Sort sections by date
+      sections.sort((s1, s2) => {
+        let d1 = s1.data[0].date;
+        let d2 = s2.data[0].date;
+        return d1.getDate() - d2.getDate();
+      })
     }
     return sections;
   }
