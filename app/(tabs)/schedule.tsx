@@ -1,7 +1,9 @@
 import { SectionList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
+import IntervalModal from '@/components/modal-interval';
 import { ThemedText } from '@/components/themed-text';
 import { Database, ScheduleEntity } from '@/lib/database';
+import { reschedule } from '@/lib/helpers';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -14,6 +16,9 @@ export default function ScheduleScreen() {
   const sqlite = useSQLiteContext();
   const db = useMemo(() => new Database(sqlite), [sqlite]);   // stable DB instance
   const [items, setItems] = useState<ScheduleEntity[]>([]);
+  const [intervalModalVisible, setIntervalModalVisible] = useState(false);
+  const [selectedSchedule, setSelectedSchedule] = useState<ScheduleEntity | null>(null);
+
 
   // Load data when screen is mounted
   useEffect(() => {
@@ -38,22 +43,9 @@ export default function ScheduleScreen() {
   }
 
   const handleDone = async (schedule: ScheduleEntity) => {
-    const scheduleDate = schedule.date;
-    let currentDate = new Date();
-    if (scheduleDate.getDate() < currentDate.getDate()) {
-      // before today - reschedule from today
-      currentDate.setDate(currentDate.getDate() + schedule.interval);
-    } else {
-      // today and after - reschedule from schedule date
-      currentDate.setDate(scheduleDate.getDate() + schedule.interval);
-    }    
-    schedule.date = currentDate;
-
+    schedule.date = reschedule(schedule);
     await db.updateScheduleAsync(schedule);
     refetchItems();
-  }
-
-  const handleChangeInterval = async (schedule: ScheduleEntity) => {
   }
 
   const ScheduleHeader = () => (
@@ -94,6 +86,16 @@ export default function ScheduleScreen() {
     );
   }
 
+  const handleChangeInterval = (schedule: ScheduleEntity) => {
+    setSelectedSchedule(schedule);
+    setIntervalModalVisible(true);
+  }
+
+  const handleSaveItervalChange = async (schedule: ScheduleEntity) => {
+    await db.updateScheduleAsync(schedule);
+    refetchItems();
+  }
+
   const createSections = () => {
     let sections: Array<{ title: string, data: ScheduleEntity[] }> = [];
     for (var item of items) {
@@ -126,6 +128,12 @@ export default function ScheduleScreen() {
           <Text style={styles.header}>{title}</Text>
         )}
         renderItem={({ item }) => <ScheduleItem schedule={item} />}
+      />
+      <IntervalModal
+        visible={intervalModalVisible}
+        schedule={selectedSchedule}
+        onClose={() => setIntervalModalVisible(false)}
+        onSubmit={(schedule) => handleSaveItervalChange(schedule)}
       />
     </View>
   );

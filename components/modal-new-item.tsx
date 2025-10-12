@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Modal, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
-interface ModalNewItemProps {
+interface NewItemModalProps {
   visible : boolean;
   onClose : () => void;
   onSubmit : (name : string) => void;
 }
 
-export default function ModalNewItemScreen({visible, onClose, onSubmit} : ModalNewItemProps) {
+export default function NewItemModal({visible, onClose, onSubmit} : NewItemModalProps) {
   const [name, setName] = useState('');
 
   const handleSave = () => {

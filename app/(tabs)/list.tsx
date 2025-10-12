@@ -8,7 +8,7 @@ import {
   View
 } from 'react-native';
 
-import ModalNewItemScreen from '@/components/modal-new-item';
+import NewItemModal from '@/components/modal-new-item';
 import { ThemedText } from '@/components/themed-text';
 import { Database, ItemEntity } from '@/lib/database';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -127,7 +127,7 @@ export default function ListScreen() {
         renderItem={({ item }) => <ListItem item={item} />}
       />
       {/* New Item modal box appears when new item is added*/}
-      <ModalNewItemScreen
+      <NewItemModal
         visible={modalNewItemVisible}
         onClose={() => setModalNewItemVisible(false)}
         onSubmit={(name) => addItemToSection(name)}
