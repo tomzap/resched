@@ -14,7 +14,7 @@ import { Database, ItemEntity } from '@/lib/database';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useSQLiteContext } from 'expo-sqlite';
 
-const mainBlue = "#1656a8ff";
+const mainBlue = "#1656a8";
 
 export default function ListScreen() {
   const sqlite = useSQLiteContext();
