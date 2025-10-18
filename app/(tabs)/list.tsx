@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   SectionList,
   StyleSheet,
@@ -12,24 +12,16 @@ import NewItemModal from '@/components/modal-new-item';
 import { ThemedText } from '@/components/themed-text';
 import { Database, ItemEntity } from '@/lib/database';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
-import { useSQLiteContext } from 'expo-sqlite';
 
 const mainBlue = "#1656a8";
 
 export default function ListScreen() {
-  const sqlite = useSQLiteContext();
-  const db = useMemo(() => new Database(sqlite), [sqlite]);   // stable DB instance
   const [items, setItems] = useState<ItemEntity[]>([]);
   const [modalNewItemVisible, setModalNewItemVisible] = useState(false);
 
   // Load data when screen is mounted
-  useEffect(() => {
-    try {
-      refetchItems();
-    } catch (error) {
-      console.error('Failed to load items:', error);
-    }
-  }, [db]);   // runs once after mount
+   useEffect(() => {refetchItems();}
+    , []);  // runs once after mount
 
   useFocusEffect(
     useCallback(() => {
@@ -39,6 +31,7 @@ export default function ListScreen() {
 
   const refetchItems = async () => {
     console.log("Refreshing items started");
+    const db = await Database.getInstanceAsync();
     const allItems = await db.getItemsAsync();
     setItems(allItems);
     console.log("Items refreshed");
@@ -46,6 +39,7 @@ export default function ListScreen() {
 
   const addItemToSection = async (name: string, sectionIndex = 0) => {
     console.log(`Adding item to section ${sectionIndex}`);
+    const db = await Database.getInstanceAsync();
     await db.addItemAsync(name)
     console.log("Item saved");
     refetchItems();
@@ -85,10 +79,12 @@ export default function ListScreen() {
         interval: 1
       }
       console.log(`Adding schedule`)
+      const db = await Database.getInstanceAsync();
       await db.addScheduleAsync(schedule);
     }
 
     async function handleDelete(id: number): Promise<void> {
+      const db = await Database.getInstanceAsync();
       await db.deleteItemAsync(id);
       refetchItems();
     }

@@ -6,15 +6,12 @@ import { Database, ScheduleEntity } from '@/lib/database';
 import { reschedule } from '@/lib/helpers';
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 
 const mainColor = "#e47914ff";
 
 export default function ScheduleScreen() {
-  const sqlite = useSQLiteContext();
-  const db = useMemo(() => new Database(sqlite), [sqlite]);   // stable DB instance
   const [items, setItems] = useState<ScheduleEntity[]>([]);
   const [intervalModalVisible, setIntervalModalVisible] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState<ScheduleEntity | null>(null);
@@ -27,7 +24,7 @@ export default function ScheduleScreen() {
     } catch (error) {
       console.error('Failed to load items:', error);
     }
-  }, [db]);   // runs once after mount
+  }, []);   // runs once after mount
 
   useFocusEffect(
     useCallback(() => {
@@ -37,6 +34,7 @@ export default function ScheduleScreen() {
 
   const refetchItems = async () => {
     console.log("Refreshing schedule started");
+    const db = await Database.getInstanceAsync();
     const allItems = await db.getScheduleAsync();
     setItems(allItems);
     console.log("Schedule refreshed");
@@ -44,6 +42,7 @@ export default function ScheduleScreen() {
 
   const handleDone = async (schedule: ScheduleEntity) => {
     schedule.date = reschedule(schedule);
+    const db = await Database.getInstanceAsync();
     await db.updateScheduleAsync(schedule);
     refetchItems();
   }
@@ -92,6 +91,7 @@ export default function ScheduleScreen() {
   }
 
   const handleSaveItervalChange = async (schedule: ScheduleEntity) => {
+    const db = await Database.getInstanceAsync();
     await db.updateScheduleAsync(schedule);
     refetchItems();
   }
